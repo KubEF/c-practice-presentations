@@ -27,6 +27,19 @@ int main(void) {
     mpz_mul(phi, phi, g);
 
     mpz_set_ui(e, 65537);
+    /* теоретический шанс 65537 | phi мал, но проверяем: gcd обязателен */
+    while (mpz_divisible_p(phi, e)) {
+        mpz_urandomb(p, st, 512);
+        mpz_nextprime(p, p);
+        do {
+            mpz_urandomb(q, st, 512);
+            mpz_nextprime(q, q);
+        } while (mpz_cmp(p, q) == 0);
+        mpz_mul(n, p, q);
+        mpz_sub_ui(phi, p, 1);
+        mpz_sub_ui(g, q, 1);
+        mpz_mul(phi, phi, g);
+    }
     mpz_gcdext(g, d, NULL, e, phi);   /* e*d + phi*t = gcd = 1 */
     mpz_mod(d, d, phi);
 
