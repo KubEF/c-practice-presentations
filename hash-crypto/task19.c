@@ -34,7 +34,7 @@ static void print_hex(const unsigned char *buf, size_t n) {
 }
 
 int main(void) {
-    /* ключи получателя: p=61, q=53 -- из задачи 5 */
+    /* ключи получателя: p=61, q=53 -- из задачи 15 */
     uint64_t n = 3233;
     uint64_t e = 17;
     uint64_t d = 2753;

@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
-/* шифротекст = XOR открытого текста с ключом 0x42 (задача 1);
+/* шифротекст = XOR открытого текста с ключом 0x42 (задача 11);
    текст: "attack at dawn, the gold is at the north gate" */
 static const unsigned char cipher[] = {
     0x23, 0x36, 0x36, 0x23, 0x21, 0x29, 0x62, 0x23, 0x36, 0x62,
