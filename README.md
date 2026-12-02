@@ -13,6 +13,10 @@ adt/                       # АТД «список»: list.h, две реали�
                            # tests/run.sh — тест на каждую задачу
 allocators/                # аллокаторы, ASan, make, CMake; practice/ — раздатка
                            # студентам, solution/ — решения
+hashing/                   # хеш-таблица на цепочках (exec-free): hashfun.h,
+                           # hm.h, скелет hm.c, solution/ (hashfun.h, hm.c),
+                           # task09.c — эксперимент djb2 vs FNV-1a;
+                           # tests/run.sh [solution] — тесты под ASan/UBSan
 themes/                    # тема latte-projector.yaml, шаблон slides.typ
 tools/                     # прогон, экспорт, сборка typst, проверка контраста
 AGENTS.md                  # правила создания колод
