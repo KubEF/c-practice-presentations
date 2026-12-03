@@ -13,16 +13,13 @@ adt/                       # АТД «список»: list.h, две реали�
                            # tests/run.sh — тест на каждую задачу
 allocators/                # аллокаторы, ASan, make, CMake; practice/ — раздатка
                            # студентам, solution/ — решения
-hash-crypto/               # одна практика к лекции «Хеширование и шифрование»:
-                           # задачи 1-10 — хеш-таблица на цепочках (раздатка
-                           # hashfun.h + hm.c, эталон solution/, тесты
-                           # tests/run.sh [solution] под ASan/UBSan, task09.c —
-                           # эксперимент djb2 vs FNV-1a);
-                           # задачи 11-20 — шифрование (exec-free taskNN.c):
-                           # учебный XOR и его вскрытие, modpow, обратный
-                           # элемент, игрушечный RSA, ключи RSA на libgmp
-                           # (-lgmp), AES-256-CBC и SHA-256 через OpenSSL EVP
-                           # (-lcrypto), гибридный конверт
+hash-crypto/               # одна практика к лекции «Хеширование и шифрование»;
+                           # practice/ — раздатка с заглушками, solution/ —
+                           # решения, tests/run.sh [solution] под ASan/UBSan:
+                           # задачи 1-7 — хеш-таблица на цепочках (hm.c,
+                           # готовый compare.c); 8-12 — XOR, RSA, гибридный
+                           # конверт (crypto.c); 13-15 — готовые программы
+                           # rsa_gmp.c (-lgmp), aes.c и sha256.c (-lcrypto)
 themes/                    # тема latte-projector.yaml, шаблон slides.typ
 tools/                     # прогон, экспорт, сборка typst, проверка контраста
 AGENTS.md                  # правила создания колод
