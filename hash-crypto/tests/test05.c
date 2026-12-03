@@ -1,29 +1,31 @@
-// Задача 5: hm_put -- вставка и обновление
+// Задача 5: hm_get -- считаем слова в тексте
 #include "hm.h"
 #include <assert.h>
 #include <stdio.h>
-#include <string.h>
 
 int main(void) {
-    HashMap *t = hm_new(16);
+    const char *text[] = {
+        "в", "лесу", "родилась", "ёлочка",
+        "в", "лесу", "она", "росла",
+        "зимой", "и", "летом", "стройная",
+        "зелёная", "была",
+    };
+    size_t n = sizeof text / sizeof text[0];
+    HashMap *t = hm_new(4);
     assert(t != NULL);
-    assert(t->count == 0);
-    for (int i = 0; i < 100; i++) {
-        char key[16];
-        snprintf(key, sizeof key, "k%d", i);
-        assert(hm_put(t, key, (void *)(size_t)(i + 1000)) == 0);
+    assert(hm_get(t, "лесу") == 0); // пустая таблица
+    for (size_t i = 0; i < n; i++) {
+        int c = hm_get(t, text[i]);
+        assert(hm_put(t, text[i], c + 1) == 0);
     }
-    assert(t->count == 100);
-    // обновление существующего ключа не растит таблицу
-    assert(hm_put(t, "k7", (void *)(size_t)5007) == 0);
-    assert(t->count == 100);
-    // таблица владеет копией ключа: меняем оригинал
-    char orig[16] = "hello";
-    assert(hm_put(t, orig, (void *)42) == 0);
-    orig[0] = 'X';
-    assert(hm_get(t, "hello") == (void *)42);
-    assert(hm_get(t, "Xello") == NULL);
-    assert(hm_put(t, "", (void *)1) == 0); // пустой ключ допустим
+    assert(t->count == 12); // разных слов
+    assert(hm_get(t, "в") == 2);
+    assert(hm_get(t, "лесу") == 2);
+    assert(hm_get(t, "ёлочка") == 1);
+    assert(hm_get(t, "была") == 1);
+    assert(hm_get(t, "ель") == 0);   // такого слова нет
+    assert(hm_get(t, "лес") == 0);   // похожее -- не то же самое
+    assert(hm_get(t, "лесу ") == 0);
     hm_free(t);
     puts("test05: ok");
     return 0;

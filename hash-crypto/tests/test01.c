@@ -1,24 +1,30 @@
-// Задача 1: хеш-функции hash_sum, hash_kr, hash_djb2, hash_fnv1a
+// Задача 1: hash_sum, hash_kr, hash_fnv1a
 #include "hashfun.h"
 #include <assert.h>
 #include <stdio.h>
 
 int main(void) {
-    // замер из лекции: анаграммы
-    assert(hash_sum("listen") == 655);
-    assert(hash_sum("silent") == hash_sum("listen"));
-    assert(hash_sum("enlist") == hash_sum("listen"));
-    // позиционные хеши анаграммы различают
-    assert(hash_kr("listen") != hash_kr("silent"));
-    assert(hash_djb2("listen") != hash_djb2("silent"));
-    assert(hash_fnv1a("listen") != hash_fnv1a("silent"));
-    // конкретные значения из замера лекции
-    assert(hash_kr("listen") == 3192458695u);
-    assert(hash_djb2("listen") == 192495636u);
-    assert(hash_fnv1a("listen") == 993752742u);
-    assert(hash_djb2("cat") == hash_djb2("cat")); // детерминированность
-    assert(hash_fnv1a("") == 2166136261u);        // пустая строка: старт
+    // пустая строка: хеш равен стартовому значению
     assert(hash_sum("") == 0);
+    assert(hash_kr("") == 0);
+    assert(hash_fnv1a("") == 2166136261u);
+    // один байт: 'a' == 97
+    assert(hash_sum("a") == 97);
+    assert(hash_kr("a") == 97);
+    assert(hash_fnv1a("a") == 3826002220u);
+    // точные значения
+    assert(hash_sum("cat") == 312);
+    assert(hash_kr("cat") == 98262);
+    assert(hash_fnv1a("cat") == 108289031u);
+    // переполнение uint32_t -- это нормально
+    assert(hash_kr("listen") == 3192458695u);
+    assert(hash_fnv1a("listen") == 993752742u);
+    // сумма не различает анаграммы, остальные различают
+    assert(hash_sum("listen") == hash_sum("silent"));
+    assert(hash_kr("listen") != hash_kr("silent"));
+    assert(hash_fnv1a("listen") != hash_fnv1a("silent"));
+    // байт берётся как unsigned char: 'я' в UTF-8 -- 0xD1 0x8F
+    assert(hash_sum("я") == 0xD1 + 0x8F);
     puts("test01: ok");
     return 0;
 }

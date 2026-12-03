@@ -1,4 +1,4 @@
-/* strdup -- POSIX: в строгом режиме -std=c17 нужен feature macro */
+/* strdup -- POSIX: в строгом режиме -std=c17 нужен этот макрос */
 #define _POSIX_C_SOURCE 200809L
 
 #include <stdlib.h>
@@ -6,34 +6,30 @@
 #include "hashfun.h"
 #include "hm.h"
 
-/* порог загрузки: hm_put растёт при count > 3/4 * nbuckets */
-#define LOAD_NUM 3
-#define LOAD_DEN 4
-
-/* Задача 4: calloc обнуляет -- пустые корзины без цикла;
-   провал выделения корзин не должен утекать таблицу */
+/* Задача 3: calloc обнуляет -- все корзины сразу пустые */
 HashMap *hm_new(size_t nbuckets) {
-    HashMap *t = calloc(1, sizeof *t);
-    if (!t) {
+    HashMap *t = malloc(sizeof *t);
+    if (t == NULL) {
         return NULL;
     }
-    t->nbuckets = nbuckets;
     t->buckets = calloc(nbuckets, sizeof *t->buckets);
-    if (!t->buckets) {
+    if (t->buckets == NULL) {
         free(t);
         return NULL;
     }
+    t->nbuckets = nbuckets;
+    t->count = 0;
     return t;
 }
 
-/* Задача 4: спасти next до free; value не освобождаем */
+/* Задача 3: запомнить next до free(e) */
 void hm_free(HashMap *t) {
-    if (!t) {
+    if (t == NULL) {
         return;
     }
     for (size_t i = 0; i < t->nbuckets; i++) {
         Entry *e = t->buckets[i];
-        while (e) {
+        while (e != NULL) {
             Entry *next = e->next;
             free(e->key);
             free(e);
@@ -44,49 +40,21 @@ void hm_free(HashMap *t) {
     free(t);
 }
 
-/* Задача 8: расширение вдвое; хеш тот же, индексы пересчитываются маской */
-static int hm_rehash(HashMap *t) {
-    size_t newn = t->nbuckets * 2;
-    Entry **nb = calloc(newn, sizeof *nb);
-    if (!nb) {
-        return -1;
-    }
-    for (size_t i = 0; i < t->nbuckets; i++) {
-        Entry *e = t->buckets[i];
-        while (e) {
-            Entry *next = e->next;
-            size_t j = bucket_of(hash_fnv1a(e->key), newn);
-            e->next = nb[j];
-            nb[j] = e;
-            e = next;
-        }
-    }
-    free(t->buckets);
-    t->buckets = nb;
-    t->nbuckets = newn;
-    return 0;
-}
-
-/* Задача 5: сначала обновление, затем рост, затем вставка в голову */
-int hm_put(HashMap *t, const char *key, void *value) {
+/* Задача 4: ключ нашёлся -- обновить, иначе новый узел в голову цепочки */
+int hm_put(HashMap *t, const char *key, int value) {
     size_t i = bucket_of(hash_fnv1a(key), t->nbuckets);
-    for (Entry *e = t->buckets[i]; e; e = e->next) {
+    for (Entry *e = t->buckets[i]; e != NULL; e = e->next) {
         if (strcmp(e->key, key) == 0) {
             e->value = value;
             return 0;
         }
     }
-    if (t->count * LOAD_DEN > t->nbuckets * LOAD_NUM) {
-        if (hm_rehash(t) == 0) {
-            i = bucket_of(hash_fnv1a(key), t->nbuckets);
-        }
-    }
     Entry *e = malloc(sizeof *e);
-    if (!e) {
+    if (e == NULL) {
         return -1;
     }
     e->key = strdup(key);
-    if (!e->key) {
+    if (e->key == NULL) {
         free(e);
         return -1;
     }
@@ -97,28 +65,36 @@ int hm_put(HashMap *t, const char *key, void *value) {
     return 0;
 }
 
-/* Задача 6: пустая корзина или отсутствие ключа -- NULL */
-void *hm_get(const HashMap *t, const char *key) {
+/* Задача 5: смотрим только свою корзину */
+int hm_get(const HashMap *t, const char *key) {
     size_t i = bucket_of(hash_fnv1a(key), t->nbuckets);
-    for (Entry *e = t->buckets[i]; e; e = e->next) {
+    for (Entry *e = t->buckets[i]; e != NULL; e = e->next) {
         if (strcmp(e->key, key) == 0) {
             return e->value;
         }
     }
-    return NULL;
+    return 0;
 }
 
-/* Задача 7: Entry ** делает голову списка обычным случаем */
+/* Задача 6: prev -- узел перед e; NULL, пока e -- голова */
 int hm_del(HashMap *t, const char *key) {
-    Entry **p = &t->buckets[bucket_of(hash_fnv1a(key), t->nbuckets)];
-    for (Entry *e = *p; e; p = &e->next, e = e->next) {
+    size_t i = bucket_of(hash_fnv1a(key), t->nbuckets);
+    Entry *prev = NULL;
+    Entry *e = t->buckets[i];
+    while (e != NULL) {
         if (strcmp(e->key, key) == 0) {
-            *p = e->next;
+            if (prev == NULL) {
+                t->buckets[i] = e->next;
+            } else {
+                prev->next = e->next;
+            }
             free(e->key);
             free(e);
             t->count--;
             return 0;
         }
+        prev = e;
+        e = e->next;
     }
     return -1;
 }

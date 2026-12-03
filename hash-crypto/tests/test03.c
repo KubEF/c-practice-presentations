@@ -1,28 +1,18 @@
-// Задача 3: интерфейс hm.h -- compile-only тест.
-// Проверяет прототипы и структуры: собирается -fsyntax-only в run.sh.
+// Задача 3: hm_new и hm_free (утечки ловит ASan)
 #include "hm.h"
 #include <assert.h>
 #include <stdio.h>
 
-typedef HashMap *(*new_fn)(size_t);
-typedef int (*put_fn)(HashMap *, const char *, void *);
-typedef void *(*get_fn)(const HashMap *, const char *);
-typedef int (*del_fn)(HashMap *, const char *);
-typedef void (*free_fn)(HashMap *);
-
-// функции в hm.c обязаны иметь ровно эти типы
-new_fn want_new = hm_new;
-put_fn want_put = hm_put;
-get_fn want_get = hm_get;
-del_fn want_del = hm_del;
-free_fn want_free = hm_free;
-
 int main(void) {
-    (void)want_new;
-    (void)want_put;
-    (void)want_get;
-    (void)want_del;
-    (void)want_free;
+    HashMap *t = hm_new(8);
+    assert(t != NULL);
+    assert(t->nbuckets == 8);
+    assert(t->count == 0);
+    for (size_t i = 0; i < t->nbuckets; i++) {
+        assert(t->buckets[i] == NULL); // все корзины пустые
+    }
+    hm_free(t);
+    hm_free(NULL); // допустимо, ничего не делает
     puts("test03: ok");
     return 0;
 }
